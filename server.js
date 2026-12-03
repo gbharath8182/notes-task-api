@@ -12,7 +12,16 @@ app.use(express.json());
 app.get('/health', (req, res) => {
     res.status(200).json({
         success: true,
-        message: 'Server is running successfully'
+        message: 'Notes Task API is running successfully',
+        timestamp: new Date()
+    });
+});
+
+// Handle undefined routes
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: 'Route not found'
     });
 });
 
