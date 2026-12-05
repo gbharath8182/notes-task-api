@@ -17,6 +17,49 @@ app.get('/health', (req, res) => {
     });
 });
 
+app.post('/notes',(req,res)=>{
+    
+    const data= req.body;
+
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+    return res.status(400).json({
+        success: false,
+        message: 'Request body must be a valid JSON object'
+    });
+}
+
+    if (!data.title || !data.title.trim()){
+        return res.status(400).json({
+            success: false,
+            message: 'Title is required'
+        })
+    }
+
+    if (!data.description || !data.description.trim()){
+        return res.status(400).json({
+            success: false,
+            message: 'Description is required'
+        })
+    }
+
+    if (data.completed !== undefined && typeof data.completed !== 'boolean') {
+        return res.status(400).json({
+            success: false, 
+            message: 'Completed must be a boolean value'
+        })
+}           
+
+    console.log("POST API EXECUTED");
+  
+    res.status(201).json({
+        success: true,
+        message: 'Input validated successfully',
+        receivedData: data
+        
+    })
+    
+});
+
 // Handle undefined routes
 app.use((req, res) => {
     res.status(404).json({
@@ -24,6 +67,8 @@ app.use((req, res) => {
         message: 'Route not found'
     });
 });
+
+
 
 // Start server
 const startServer = async () => {
