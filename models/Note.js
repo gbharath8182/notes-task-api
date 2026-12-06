@@ -1,7 +1,7 @@
 
 const mongoose = require('mongoose');
 
-// 1. Define Schema
+
 const noteSchema = new mongoose.Schema({
 
     title: {
@@ -30,8 +30,8 @@ const noteSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// 2. Create Model
+
 const Note = mongoose.model('Note', noteSchema);
 
-// 3. Export Model
+
 module.exports = Note;
