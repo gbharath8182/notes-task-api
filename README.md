@@ -1,1 +1,194 @@
-# notes-task-api
+# Notes & Task Management API
+
+A RESTful backend application developed using Node.js, Express.js, MongoDB, and Mongoose as part of my Backend Development Internship at Sapphire IQ Innovations Pvt. Ltd.
+
+The project focuses on building backend fundamentals, database integration, REST API development, and CRUD operations.
+
+## Tech Stack
+
+- Node.js – JavaScript runtime environment
+- Express.js – Backend web framework
+- MongoDB – NoSQL database
+- Mongoose – MongoDB object modeling
+- dotenv – Environment variable management
+- Postman – API testing
+- Git & GitHub – Version control
+
+## Development Progress
+
+### Day 1 – Project Setup & Backend Initialization
+
+- Initialized the Node.js project.
+- Configured the project dependencies.
+- Created the basic Express server.
+- Configured environment variables using dotenv.
+- Established MongoDB connection using Mongoose.
+- Implemented a health check API.
+- Organized the initial project structure.
+
+### Day 2 – Database Integration & Model Creation
+
+- Created the MongoDB database connection module.
+- Designed the Note schema using Mongoose.
+- Defined fields such as:
+  - Title
+  - Description
+  - Completed
+- Implemented default values for schema fields.
+- Understood the difference between Mongoose Schema and Model.
+- Tested model validation and database operations.
+
+### Day 3 and Day 4– POST API Development & Testing
+
+- Implemented the POST API to create new notes.
+- Developed controller logic for handling incoming requests.
+- Integrated the Mongoose model with the controller.
+- Used `req.body` to retrieve client-provided data.
+- Stored notes in MongoDB.
+- Implemented appropriate HTTP status codes and JSON responses.
+- Tested the POST API using Postman.
+- Verified successful document creation in MongoDB.
+
+
+## Day 5 – GET APIs Implementation
+
+### Completed Tasks
+
+Implemented GET endpoints to retrieve notes from MongoDB using Express.js and Mongoose.
+
+**1. GET All Notes**
+
+- Endpoint: `GET /api/notes`
+- Retrieves all notes stored in MongoDB.
+- Uses Mongoose `Note.find()` method.
+- Returns all notes with HTTP status `200 OK`.
+
+**2. GET Note by ID**
+
+- Endpoint: `GET /api/notes/:id`
+- Retrieves a specific note using its MongoDB ObjectId.
+- Uses Mongoose `Note.findById()` method.
+- Returns `404 Not Found` if the note does not exist.
+
+### Validation & Error Handling
+
+- Validates MongoDB ObjectId format.
+- Returns `400 Bad Request` for invalid IDs.
+- Returns `404 Not Found` when a note does not exist.
+- Handles unexpected server errors with `500 Internal Server Error`.
+
+### Concepts Learned
+
+- Express.js GET routes.
+- Dynamic route parameters using `req.params`.
+- Mongoose `find()` and `findById()` methods.
+- MongoDB ObjectId validation.
+- HTTP status codes and error handling.
+- Router and Controller integration.
+
+### Testing
+
+Successfully tested both GET endpoints using Postman.
+
+Verified:
+- Retrieving all notes.
+- Retrieving an individual note by ID.
+- Handling invalid MongoDB IDs.
+- Handling non-existing notes.
+
+
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check server status |
+| POST | `/api/notes` | Create a new note |
+| GET | `/api/notes` | Retrieve all notes (planned/in progress) |
+| GET | `/api/notes/:id` | Retrieve a specific note (upcoming) |
+| PUT | `/api/notes/:id` | Update a note (upcoming) |
+| DELETE | `/api/notes/:id` | Delete a note (upcoming) |
+
+## Project Structure
+
+```text
+notes-task-api/
+│
+├── config/
+│   └── database.js
+│
+├── controllers/
+│   └── noteController.js
+│
+├── models/
+│   └── Note.js
+│
+├── routes/
+│   └── noteRoutes.js
+│
+├── .env
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── server.js
+```
+
+## Installation & Setup
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/gbharath8182/notes-task-api.git
+```
+
+2. Navigate to the project directory:
+
+```bash
+cd notes-task-api
+```
+
+3. Install dependencies:
+
+```bash
+npm install
+```
+
+4. Configure environment variables in a `.env` file:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+```
+
+5. Start the server:
+
+```bash
+node server.js
+```
+
+## Learning Outcomes
+
+- Understanding RESTful API architecture.
+- Working with Node.js and Express.js.
+- Integrating MongoDB with backend applications.
+- Understanding Mongoose schemas and models.
+- Implementing controllers and routes.
+- Handling HTTP requests and responses.
+- Testing APIs using Postman.
+- Understanding Git and GitHub workflows.
+
+## Future Enhancements
+
+- Complete CRUD operations.
+- Input validation and error handling.
+- Filtering and sorting notes.
+- Pagination.
+- Improved API response handling.
+
+---
+
+**Developed by:** Bharath Kumar
+
+**Internship:** Backend Development Internship
+
+**Organization:** Sapphire IQ Innovations Pvt. Ltd.

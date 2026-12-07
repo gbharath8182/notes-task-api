@@ -1,4 +1,6 @@
+const mongoose = require('mongoose');
 const Note = require('../models/Note');
+
 const createNote = async (req, res) => {
      
     try{
@@ -54,4 +56,67 @@ res.status(201).json({
 
 };
 
-module.exports = { createNote };
+//GET all notes
+const getAllNotes = async (req, res) => {
+    try {
+
+        // 1. Retrieve all notes
+        const notes = await Note.find();
+
+        // 2. Send successful response
+        res.status(200).json({
+             success: true,
+             message: 'Notes retrieved successfully',
+             data: notes
+        })
+
+
+    } catch (error) {
+
+        // 3. Handle errors
+        res.status(500).json({
+            success: false,
+            message: error.message || 'An error occurred while retrieving notes'
+        });
+
+    }
+};
+
+//Get a note by ID
+const getNoteById = async (req, res) => {
+   try {
+   
+    const id = req.params.id;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid note ID'
+            });
+        }
+
+    const note = await Note.findById(id);
+
+    if (!note) {
+       return res.status(404).json({
+            success: false,
+            message: 'Note not found'
+        });
+    }
+
+    res.status(200).json({
+        success: true,
+        message: 'Note retrieved successfully',
+        data: note
+    });
+
+} catch (error) {
+    res.status(500).json({
+        success: false,
+        message: error.message || 'An error occurred while retrieving the note'
+    });
+  }
+
+}
+
+module.exports = { createNote, getAllNotes, getNoteById };
