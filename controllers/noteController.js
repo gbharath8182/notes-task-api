@@ -119,4 +119,54 @@ const getNoteById = async (req, res) => {
 
 }
 
-module.exports = { createNote, getAllNotes, getNoteById };
+
+//update a note by ID
+const updateNote = async (req,res) => {
+    try{
+
+        console.log("UPDATE NOTE CONTROLLER EXECUTED");
+        
+        // 1. Get note ID from URL
+        const { id } = req.params;
+
+        // 2. Get updated data from request body
+        const { title, description, completed } = req.body;
+        
+        // 3. Find and update the note
+        const updatedNote = await Note.findByIdAndUpdate(
+            id,
+            {
+                title,
+                description,
+                completed
+            },
+            {
+                new : true,
+                runValidators: true
+            }
+        );
+
+         // 4. Check whether note exists
+        if (!updatedNote) {
+            return res.status(404).json({
+                success: false,
+                message: 'Note not found'
+            });
+        }
+
+         // 5. Send response
+         res.status(200).json({
+            success : true,
+            message : 'Note updated successfully',
+            data : updatedNote
+         });
+    }
+
+    catch (error) {
+        res.status(500).json({
+            success : false,
+            message : error.message || 'An error occurred while updating the note'
+        });
+    }
+}
+module.exports = { createNote, getAllNotes, getNoteById, updateNote };

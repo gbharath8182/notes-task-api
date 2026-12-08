@@ -98,6 +98,50 @@ Verified:
 
 
 
+## Day 6 – PUT API (Update Notes)
+### Objective
+Implemented the PUT API to update an existing note using its MongoDB ID.
+
+### API Endpoint
+
+- **Method:** PUT
+- **Endpoint:** `/api/notes/:id`
+- **Example:** `http://localhost:5000/api/notes/NOTE_ID`
+
+### Request Body
+
+```json
+{
+  "title": "Learn Node.js",
+  "description": "Understanding Express and MongoDB",
+  "completed": true
+}
+```
+
+### Features Implemented
+
+- Retrieve the note ID using `req.params`.
+- Receive updated information using `req.body`.
+- Update the note using Mongoose `findByIdAndUpdate()`.
+- Return the updated document using `new: true`.
+- Enable schema validation using `runValidators: true`.
+- Handle cases where the requested note does not exist.
+- Handle server errors.
+
+### Concepts Learned
+
+- HTTP PUT method
+- URL parameters (`req.params`)
+- Request body (`req.body`)
+- Mongoose `findByIdAndUpdate()`
+- MongoDB document updates
+- HTTP status codes (200, 404, 500)
+
+### Testing
+
+Tested the PUT API using Postman and verified that updated data was correctly reflected in MongoDB.
+
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
