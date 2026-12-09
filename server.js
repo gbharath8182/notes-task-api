@@ -10,12 +10,6 @@ const app = express();
 // Middleware
 app.use(express.json());
 
-app.use((req, res, next) => {
-    console.log("METHOD:", req.method);
-    console.log("URL:", req.originalUrl);
-    next();
-});
-
 // Notes API routes
 app.use('/api/notes', noteRoutes);
 

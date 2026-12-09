@@ -142,6 +142,73 @@ Implemented the PUT API to update an existing note using its MongoDB ID.
 Tested the PUT API using Postman and verified that updated data was correctly reflected in MongoDB.
 
 
+## Day 7 – DELETE API (Delete Notes)
+
+### Objective
+Implemented the DELETE API to remove an existing note from the MongoDB database using its unique ID.
+
+### API Endpoint
+
+- **Method:** DELETE
+- **Endpoint:** `/api/notes/:id`
+- **Example:** `http://localhost:5000/api/notes/NOTE_ID`
+
+### Implementation
+
+Used Mongoose's built-in `findByIdAndDelete()` method to find and delete a note using its MongoDB `_id`.
+
+### Features Implemented
+
+- Retrieve the note ID using `req.params`.
+- Delete the note using `Note.findByIdAndDelete()`.
+- Return a 404 status if the requested note does not exist.
+- Return a 200 status after successful deletion.
+- Handle unexpected errors using `try...catch`.
+- Return the deleted document in the response.
+
+### Example Success Response
+
+```json
+{
+  "success": true,
+  "message": "Note deleted successfully",
+  "data": {
+    "_id": "NOTE_ID",
+    "title": "Learn Node.js",
+    "description": "Understanding Express and MongoDB",
+    "completed": false
+  }
+}
+```
+
+### HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| 200 | Note deleted successfully |
+| 404 | Note not found |
+| 500 | Internal server error |
+
+### Testing
+
+Tested the DELETE endpoint using Postman.
+
+Verified that:
+- Existing notes are deleted successfully.
+- Non-existing note IDs return a 404 response.
+- Deleted notes no longer appear in the GET all notes endpoint.
+
+### Concepts Learned
+
+- HTTP DELETE method
+- Mongoose `findByIdAndDelete()`
+- URL parameters (`req.params`)
+- JavaScript `try...catch`
+- HTTP status codes
+
+
+
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
