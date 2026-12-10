@@ -206,6 +206,41 @@ Verified that:
 - JavaScript `try...catch`
 - HTTP status codes
 
+## Day 8 – API Request Validation
+
+Implemented request-level validation for the POST and PUT APIs.
+
+### POST API Validation
+- Validates that the title is a string.
+- Checks that the title is not empty.
+- Validates that the description is a string.
+- Checks that the description is not empty.
+- Validates the completed field as a Boolean.
+- Handles Mongoose schema validation errors.
+
+### PUT API Validation
+- Validates MongoDB ObjectId format.
+- Prevents empty update requests.
+- Validates title type when provided.
+- Validates description type when provided.
+- Validates completed as a Boolean when provided.
+- Supports partial updates.
+- Handles Mongoose validation errors.
+
+### Error Handling
+- Returns `400 Bad Request` for invalid input.
+- Returns `404 Not Found` when a note does not exist.
+- Returns `500 Internal Server Error` for unexpected server errors.
+
+### Testing
+Tested API validation scenarios using Postman.
+
+### Next Steps
+- Implement restricted field validation.
+- Handle unknown fields.
+- Review DELETE API error handling.
+- Review error responses across all CRUD APIs.
+
 
 
 

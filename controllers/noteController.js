@@ -4,9 +4,9 @@ const Note = require('../models/Note');
 const createNote = async (req, res) => {
      
     try{
-     //Create a Mongoose document created in moongose but not yet saved to the database
+    //Create a Mongoose document created in moongose but not yet saved to the database
 
-    const { title, description, completed } = req.body;
+    const { title, description, completed, dueDate } = req.body;
 
         // Validate data types
         if (typeof title !== 'string' || typeof description !== 'string') {
@@ -32,10 +32,23 @@ const createNote = async (req, res) => {
             });
         }
 
+        // Validate dueDate
+        if (dueDate !== undefined && dueDate !== null) {
+          const date = new Date(dueDate);
+
+        if (isNaN(date.getTime())) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide a valid due date'
+        });
+    }
+}
+
     const newNote = new Note({
     title,
     description,
-    completed
+    completed,
+    dueDate
     });
 
 //saves the document to the database and returns a promise that resolves to the saved document. The await keyword is used to wait for the promise to resolve before proceeding with the next line of code. This ensures that the note is saved to the database before any further actions are taken.
@@ -47,10 +60,19 @@ res.status(201).json({
     data: savedNote
 });
 
-}  catch (error) {
-        res.status(500).json({
+}  
+    catch (error) {
+
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        return res.status(500).json({
             success: false,
-            message: error.message || 'An error occurred while creating the note'
+            message: 'Internal Server Error'
         });
     }
 
@@ -70,7 +92,6 @@ const getAllNotes = async (req, res) => {
              data: notes
         })
 
-
     } catch (error) {
 
         // 3. Handle errors
@@ -78,7 +99,6 @@ const getAllNotes = async (req, res) => {
             success: false,
             message: error.message || 'An error occurred while retrieving notes'
         });
-
     }
 };
 
@@ -129,8 +149,57 @@ const updateNote = async (req,res) => {
         // 1. Get note ID from URL
         const { id } = req.params;
 
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+            success: false,
+            message: 'Invalid note ID'
+          });
+     }
+        
+        if (!req.body || Object.keys(req.body).length === 0) {
+            return res.status(400).json({
+            success: false,
+            message: 'Please provide at least one field to update'
+            });
+        }
+
+        
         // 2. Get updated data from request body
         const { title, description, completed } = req.body;
+
+        if (title !== undefined) {
+
+    if (typeof title !== 'string') {
+        return res.status(400).json({
+            success: false,
+            message: 'Title must be a string'
+        });
+    }
+
+    if (title.trim() === '') {
+        return res.status(400).json({
+            success: false,
+            message: 'Title cannot be empty'
+        });
+    }
+}
+    if (description !== undefined) {
+    if (typeof description !== 'string') {
+        return res.status(400).json({
+            success: false,
+            message: 'Description must be a string'
+        });
+    }
+}
+
+if (completed !== undefined) {
+    if (typeof completed !== 'boolean') {
+        return res.status(400).json({
+            success: false,
+            message: 'Completed must be a boolean'
+        });
+    }
+}
         
         // 3. Find and update the note
         const updatedNote = await Note.findByIdAndUpdate(
@@ -163,17 +232,32 @@ const updateNote = async (req,res) => {
     }
 
     catch (error) {
-        res.status(500).json({
-            success : false,
-            message : error.message || 'An error occurred while updating the note'
+
+    if (error.name === 'ValidationError') {
+        return res.status(400).json({
+            success: false,
+            message: error.message
         });
     }
+
+    return res.status(500).json({
+        success: false,
+        message: 'Internal Server Error'
+    });
+}
 }
 
 //delete a note by ID
 const deleteNote = async (req,res) => {
     try {
        const { id } = req.params;
+
+       if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+        success: false,
+        message: 'Invalid note ID'
+       });
+    }
 
        const deletedNote = await Note.findByIdAndDelete(id);
 
@@ -183,7 +267,7 @@ const deleteNote = async (req,res) => {
                 message : 'Note not found'
            });
        }
-       
+      
        res.status(200).json({
             success : true,
             message : 'Note deleted successfully',
