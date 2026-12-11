@@ -1,4 +1,3 @@
-console.log("DATABASE FILE IS EXECUTING");
 
 const mongoose = require('mongoose');
 

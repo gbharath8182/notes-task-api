@@ -1,12 +1,32 @@
 const mongoose = require('mongoose');
 const Note = require('../models/Note');
 
+const allowedFields = [
+    'title',
+    'description',
+    'dueDate',
+    'completed'
+];
+
 const createNote = async (req, res) => {
+
      
     try{
     //Create a Mongoose document created in moongose but not yet saved to the database
+    const body = req.body || {};
+    const { title, description, completed, dueDate } = body;
 
-    const { title, description, completed, dueDate } = req.body;
+     const unknownFields = Object.keys(body).filter(
+    field => !allowedFields.includes(field)
+);
+
+if (unknownFields.length > 0) {
+    return res.status(400).json({
+        success: false,
+        message: 'Unknown fields provided',
+        fields: unknownFields
+    });
+}
 
         // Validate data types
         if (typeof title !== 'string' || typeof description !== 'string') {
@@ -86,7 +106,7 @@ const getAllNotes = async (req, res) => {
         const notes = await Note.find();
 
         // 2. Send successful response
-        res.status(200).json({
+        return res.status(200).json({
              success: true,
              message: 'Notes retrieved successfully',
              data: notes
@@ -94,12 +114,13 @@ const getAllNotes = async (req, res) => {
 
     } catch (error) {
 
-        // 3. Handle errors
-        res.status(500).json({
-            success: false,
-            message: error.message || 'An error occurred while retrieving notes'
-        });
-    }
+    console.error('Get all notes error:', error);
+
+    return res.status(500).json({
+        success: false,
+        message: 'Internal server error'
+    });
+}
 };
 
 //Get a note by ID
@@ -124,27 +145,43 @@ const getNoteById = async (req, res) => {
         });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
         success: true,
         message: 'Note retrieved successfully',
         data: note
     });
 
 } catch (error) {
-    res.status(500).json({
+    console.error('Get note by ID error:', error);
+
+    return res.status(500).json({
         success: false,
-        message: error.message || 'An error occurred while retrieving the note'
+        message: 'Internal server error'
     });
-  }
+}
 
 }
 
 
 //update a note by ID
 const updateNote = async (req,res) => {
+    
+    
     try{
 
-        console.log("UPDATE NOTE CONTROLLER EXECUTED");
+        const body = req.body || {};
+
+        const unknownFields = Object.keys(body).filter(
+    field => !allowedFields.includes(field)
+);
+
+if (unknownFields.length > 0) {
+    return res.status(400).json({
+        success: false,
+        message: 'Unknown fields provided',
+        fields: unknownFields
+    });
+}
         
         // 1. Get note ID from URL
         const { id } = req.params;
@@ -156,7 +193,7 @@ const updateNote = async (req,res) => {
           });
      }
         
-        if (!req.body || Object.keys(req.body).length === 0) {
+        if (Object.keys(body).length === 0) {
             return res.status(400).json({
             success: false,
             message: 'Please provide at least one field to update'
@@ -165,7 +202,18 @@ const updateNote = async (req,res) => {
 
         
         // 2. Get updated data from request body
-        const { title, description, completed } = req.body;
+        const { title, description, completed, dueDate } = body;
+
+        if (dueDate !== undefined && dueDate !== null) {
+    const date = new Date(dueDate);
+
+    if (isNaN(date.getTime())) {
+        return res.status(400).json({
+            success: false,
+            message: 'Please provide a valid due date'
+        });
+    }
+}
 
         if (title !== undefined) {
 
@@ -183,11 +231,19 @@ const updateNote = async (req,res) => {
         });
     }
 }
-    if (description !== undefined) {
+   if (description !== undefined) {
+
     if (typeof description !== 'string') {
         return res.status(400).json({
             success: false,
             message: 'Description must be a string'
+        });
+    }
+
+    if (description.trim() === '') {
+        return res.status(400).json({
+            success: false,
+            message: 'Description cannot be empty'
         });
     }
 }
@@ -207,7 +263,8 @@ if (completed !== undefined) {
             {
                 title,
                 description,
-                completed
+                completed,
+                dueDate
             },
             {
                 new : true,
@@ -224,7 +281,7 @@ if (completed !== undefined) {
         }
 
          // 5. Send response
-         res.status(200).json({
+        return res.status(200).json({
             success : true,
             message : 'Note updated successfully',
             data : updatedNote
@@ -232,6 +289,8 @@ if (completed !== undefined) {
     }
 
     catch (error) {
+
+    console.error('Update note error:', error);
 
     if (error.name === 'ValidationError') {
         return res.status(400).json({
@@ -262,23 +321,25 @@ const deleteNote = async (req,res) => {
        const deletedNote = await Note.findByIdAndDelete(id);
 
        if (!deletedNote) {
-           res.status(404).json ({
+           return res.status(404).json ({
                 success : false,
                 message : 'Note not found'
            });
        }
       
-       res.status(200).json({
+       return res.status(200).json({
             success : true,
             message : 'Note deleted successfully',
             data : deletedNote
        });
     }
      catch (error) {
-        res.status(500).json({
-            success : false,
-            message : error.message || 'An error occurred while deleting the note'
-        });
-    }
+    console.error('Delete note error:', error);
+
+    return res.status(500).json({
+        success: false,
+        message: 'Internal server error'
+    });
 }
+};
 module.exports = { createNote, getAllNotes, getNoteById, updateNote, deleteNote };

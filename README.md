@@ -242,7 +242,50 @@ Tested API validation scenarios using Postman.
 - Review error responses across all CRUD APIs.
 
 
+## Day 9 – CRUD Validation and Error Handling
 
+### Work Completed
+
+Improved the Notes API by implementing input validation and strengthening error handling across all CRUD operations.
+
+### 1. Input Validation
+- Validated required fields (`title` and `description`).
+- Checked data types for all input fields.
+- Prevented empty titles and descriptions.
+- Validated optional `dueDate` values.
+- Validated the Boolean type of the `completed` field.
+
+### 2. Unknown Field Validation
+- Implemented an allowed-fields list.
+- Rejected requests containing unsupported fields.
+- Returned appropriate HTTP 400 responses for invalid requests.
+
+### 3. CRUD Error Handling
+- Handled invalid MongoDB ObjectIds.
+- Handled requests for notes that do not exist.
+- Added validation error handling.
+- Added server-side error logging.
+- Returned appropriate HTTP status codes and structured JSON responses.
+
+### 4. API Testing
+Tested the following scenarios using Postman:
+- Valid and invalid input data.
+- Missing required fields.
+- Empty request bodies.
+- Unknown fields.
+- Invalid note IDs.
+- Updating individual and multiple fields.
+- Optional due-date handling.
+- Deleting existing and nonexistent notes.
+
+### Key Learning Outcomes
+- Understanding request validation in Express.js.
+- Working with Mongoose schema validation.
+- Understanding HTTP status codes (200, 201, 400, 404, 500).
+- Implementing centralized patterns for API error responses.
+- Understanding how to protect APIs from unexpected request fields.
+
+**Tools Used:** Node.js, Express.js, MongoDB, Mongoose, Postman.
 
 ## API Endpoints
 
