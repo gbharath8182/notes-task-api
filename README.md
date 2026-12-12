@@ -285,7 +285,7 @@ Tested the following scenarios using Postman:
 - Implementing centralized patterns for API error responses.
 - Understanding how to protect APIs from unexpected request fields.
 
-**Tools Used:** Node.js, Express.js, MongoDB, Mongoose, Postman.
+
 
 ## API Endpoints
 

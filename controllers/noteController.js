@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Note = require('../models/Note');
+const buildNoteFilter = require("../utils/noteFilters");
 
 const allowedFields = [
     'title',
@@ -71,7 +72,7 @@ if (unknownFields.length > 0) {
     dueDate
     });
 
-//saves the document to the database and returns a promise that resolves to the saved document. The await keyword is used to wait for the promise to resolve before proceeding with the next line of code. This ensures that the note is saved to the database before any further actions are taken.
+
 const savedNote = await newNote.save();
 
 res.status(201).json({
@@ -98,29 +99,42 @@ res.status(201).json({
 
 };
 
-//GET all notes
+// GET all notes
 const getAllNotes = async (req, res) => {
     try {
 
-        // 1. Retrieve all notes
-        const notes = await Note.find();
+        // 1. Build filter from query parameters
+        const filter = buildNoteFilter(req.query);
 
-        // 2. Send successful response
+        // 2. Retrieve filtered notes
+        const notes = await Note.find(filter);
+
+        if (notes.length === 0) {
+    return res.status(200).json({
+        success: true,
+        count: 0,
+        message: 'No notes found matching the given filters',
+        data: []
+    });
+}
+
+        // 3. Send successful response
         return res.status(200).json({
-             success: true,
-             message: 'Notes retrieved successfully',
-             data: notes
-        })
+            success: true,
+            count: notes.length,
+            message: 'Notes retrieved successfully',
+            data: notes
+        });
 
     } catch (error) {
 
-    console.error('Get all notes error:', error);
+        console.error('Get all notes error:', error);
 
-    return res.status(500).json({
-        success: false,
-        message: 'Internal server error'
-    });
-}
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error'
+        });
+    }
 };
 
 //Get a note by ID
