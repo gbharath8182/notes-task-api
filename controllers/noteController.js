@@ -17,7 +17,7 @@ const createNote = async (req, res) => {
     const body = req.body || {};
     const { title, description, completed, dueDate } = body;
 
-     const unknownFields = Object.keys(body).filter(
+    const unknownFields = Object.keys(body).filter(
     field => !allowedFields.includes(field)
 );
 
@@ -129,6 +129,16 @@ const getAllNotes = async (req, res) => {
     } catch (error) {
 
         console.error('Get all notes error:', error);
+
+        // Handle validation errors
+    if (error.message.startsWith('Invalid completed value') ||
+        error.message === 'Title filter cannot be empty') {
+
+        return res.status(400).json({
+            success: false,
+            message: error.message
+        });
+    }
 
         return res.status(500).json({
             success: false,
