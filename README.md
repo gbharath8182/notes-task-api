@@ -287,6 +287,103 @@ Tested the following scenarios using Postman:
 
 
 
+## Day 10
+
+## Filtering Notes
+
+The API supports filtering notes using query parameters.
+
+### 1. Filter by Title
+
+Search notes using a title keyword.
+
+**Endpoint:**
+`GET /api/notes?title=project`
+
+- Uses MongoDB `$regex` for partial matching.
+- Uses `$options: 'i'` for case-insensitive searching.
+- Matches titles containing the given keyword.
+
+### 2. Filter by Completion Status
+
+Retrieve notes based on their completion status.
+
+**Completed notes:**
+`GET /api/notes?completed=true`
+
+**Incomplete notes:**
+`GET /api/notes?completed=false`
+
+### 3. Combined Filtering
+
+Multiple filters can be applied in a single request.
+
+**Example:**
+`GET /api/notes?title=project&completed=true`
+
+This retrieves notes whose titles contain "project" and whose completion status is true.
+
+### 4. Input Validation
+
+- Empty or whitespace-only title values are rejected.
+- The completed parameter accepts only `true` or `false`.
+- Invalid filter values return HTTP 400 Bad Request
+
+
+
+## Day 11
+
+## Sorting Notes
+
+The API supports sorting notes using query parameters.
+
+### 1. Sort by Creation Date
+
+**Newest first:**
+`GET /api/notes?sortBy=createdAt&order=desc`
+
+**Oldest first:**
+`GET /api/notes?sortBy=createdAt&order=asc`
+
+### 2. Sort by Title
+
+**Alphabetical order (A–Z):**
+`GET /api/notes?sortBy=title&order=asc`
+
+**Reverse alphabetical order (Z–A):**
+`GET /api/notes?sortBy=title&order=desc`
+
+### 3. Sort by Updated Date
+
+`GET /api/notes?sortBy=updatedAt&order=desc`
+
+Retrieves recently updated notes first.
+
+### 4. Default Sorting
+
+If sorting parameters are not provided, the API automatically sorts notes by `createdAt` in descending order (newest first).
+
+### 5. Sorting Validation
+
+- Supported sort fields: `title`, `createdAt`, `updatedAt`.
+- Supported sorting orders: `asc` and `desc`.
+- Invalid sort fields return HTTP 400 Bad Request.
+- Invalid sorting orders return HTTP 400 Bad Request.
+
+### 6. Combined Filtering and Sorting
+
+Filtering and sorting can be used together.
+
+**Example:**
+
+`GET /api/notes?title=project&completed=true&sortBy=createdAt&order=desc`
+
+This retrieves completed notes containing "project" in their title and sorts them by creation date, newest first.
+
+
+
+
+
 ## API Endpoints
 
 | Method | Endpoint | Description |

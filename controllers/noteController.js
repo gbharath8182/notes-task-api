@@ -105,12 +105,39 @@ const getAllNotes = async (req, res) => {
 
         // 1. Build filter from query parameters
         const filter = buildNoteFilter(req.query);
+       
+        const sortBy = req.query.sortBy || 'createdAt';
 
-        // 2. Retrieve filtered notes
-        const notes = await Note.find(filter);
+        const allowedSortFields = ['title', 'createdAt', 'updatedAt'];
+
+
+        if (!allowedSortFields.includes(sortBy)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid sort field'
+            });
+        }
+        
+        const orderValue = req.query.order || 'desc';
+
+        if (!['asc', 'desc'].includes(orderValue)) {
+        return res.status(400).json({
+        success: false,
+        message: 'Invalid sorting order. Use asc or desc'
+    });
+}
+
+        const order = req.query.order === 'asc' ? 1 : -1;
+        
+
+        const sortOption = {
+            [sortBy]: order
+        };
+       // 2. Retrieve filtered notes
+        const notes = await Note.find(filter).sort(sortOption);
 
         if (notes.length === 0) {
-    return res.status(200).json({
+        return res.status(200).json({
         success: true,
         count: 0,
         message: 'No notes found matching the given filters',
