@@ -103,14 +103,14 @@ res.status(201).json({
 const getAllNotes = async (req, res) => {
     try {
 
-        // 1. Build filter from query parameters
+       // 1. Build filter from query parameters
         const filter = buildNoteFilter(req.query);
        
         const sortBy = req.query.sortBy || 'createdAt';
 
         const allowedSortFields = ['title', 'createdAt', 'updatedAt'];
 
-
+        
         if (!allowedSortFields.includes(sortBy)) {
             return res.status(400).json({
                 success: false,
@@ -127,14 +127,24 @@ const getAllNotes = async (req, res) => {
     });
 }
 
-        const order = req.query.order === 'asc' ? 1 : -1;
+        const order = orderValue === 'asc' ? 1 : -1;
         
 
         const sortOption = {
             [sortBy]: order
         };
-       // 2. Retrieve filtered notes
-        const notes = await Note.find(filter).sort(sortOption);
+
+        //pagination
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
+       // 2. Retrieve filtered, sorted and paginated notes
+       const notes = await Note.find(filter)
+      .sort(sortOption)
+      .skip(skip)
+      .limit(limit);
+      
 
         if (notes.length === 0) {
         return res.status(200).json({
@@ -153,7 +163,7 @@ const getAllNotes = async (req, res) => {
             data: notes
         });
 
-    } catch (error) {
+} catch (error) {
 
         console.error('Get all notes error:', error);
 
