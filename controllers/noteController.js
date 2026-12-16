@@ -99,83 +99,103 @@ res.status(201).json({
 
 };
 
-// GET all notes
+
 const getAllNotes = async (req, res) => {
     try {
 
-       // 1. Build filter from query parameters
+        // 1. Build filter from query parameters
         const filter = buildNoteFilter(req.query);
-       
+
+        // 2. Sorting
         const sortBy = req.query.sortBy || 'createdAt';
 
         const allowedSortFields = ['title', 'createdAt', 'updatedAt'];
 
-        
         if (!allowedSortFields.includes(sortBy)) {
             return res.status(400).json({
                 success: false,
                 message: 'Invalid sort field'
             });
         }
-        
+
         const orderValue = req.query.order || 'desc';
 
         if (!['asc', 'desc'].includes(orderValue)) {
-        return res.status(400).json({
-        success: false,
-        message: 'Invalid sorting order. Use asc or desc'
-    });
-}
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid sorting order. Use asc or desc'
+            });
+        }
 
         const order = orderValue === 'asc' ? 1 : -1;
-        
 
         const sortOption = {
             [sortBy]: order
         };
 
-        //pagination
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 10;
+        // 3. Pagination
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+
+        if (
+            !Number.isInteger(page) ||
+            !Number.isInteger(limit) ||
+            page < 1 ||
+            limit < 1 ||
+            limit > 100
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid pagination parameters. Page must be >= 1 and limit must be between 1 and 100'
+            });
+        }
+
+        // 4. Calculate skip
         const skip = (page - 1) * limit;
 
-       // 2. Retrieve filtered, sorted and paginated notes
-       const notes = await Note.find(filter)
-      .sort(sortOption)
-      .skip(skip)
-      .limit(limit);
-      
+        // 5. Get total matching notes
+        const totalNotes = await Note.countDocuments(filter);
 
-        if (notes.length === 0) {
-        return res.status(200).json({
-        success: true,
-        count: 0,
-        message: 'No notes found matching the given filters',
-        data: []
-    });
-}
+        // 6. Retrieve filtered, sorted and paginated notes
+        const notes = await Note.find(filter)
+            .sort(sortOption)
+            .skip(skip)
+            .limit(limit);
 
-        // 3. Send successful response
+        // 7. Calculate total pages
+        const totalPages = Math.ceil(totalNotes / limit);
+
+        // 8. Send response
         return res.status(200).json({
             success: true,
+            message: notes.length > 0
+                ? 'Notes retrieved successfully'
+                : 'No notes found',
+            pagination: {
+                totalNotes,
+                totalPages,
+                currentPage: page,
+                limit,
+                hasNextPage: page < totalPages,
+                hasPreviousPage: page > 1
+            },
             count: notes.length,
-            message: 'Notes retrieved successfully',
             data: notes
         });
 
-} catch (error) {
+    } catch (error) {
 
         console.error('Get all notes error:', error);
 
-        // Handle validation errors
-    if (error.message.startsWith('Invalid completed value') ||
-        error.message === 'Title filter cannot be empty') {
-
-        return res.status(400).json({
-            success: false,
-            message: error.message
-        });
-    }
+        if (
+            error.message.startsWith('Invalid completed value') ||
+            error.message === 'Title filter cannot be empty'
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
 
         return res.status(500).json({
             success: false,
@@ -183,6 +203,7 @@ const getAllNotes = async (req, res) => {
         });
     }
 };
+
 
 //Get a note by ID
 const getNoteById = async (req, res) => {

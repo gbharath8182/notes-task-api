@@ -384,6 +384,40 @@ This retrieves completed notes containing "project" in their title and sorts the
 
 
 
+## Pagination
+
+The Notes API supports pagination to retrieve notes in smaller groups instead of returning all notes at once.
+
+### Query Parameters
+
+| Parameter | Description | Default |
+|---|---|---|
+| page | Specifies which page to retrieve | 1 |
+| limit | Specifies the number of notes per page | 10 |
+
+### Examples
+
+**Get the first page:**
+```http
+GET /api/notes?page=1&limit=5
+```
+
+**Get the second page:**
+```http
+GET /api/notes?page=2&limit=5
+```
+
+**Get notes using default pagination:**
+```http
+GET /api/notes
+```
+
+Pagination helps improve API performance and makes handling large datasets easier.
+
+
+
+
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
