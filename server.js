@@ -1,7 +1,8 @@
-const express = require('express');
-const noteRoutes = require('./routes/noteRoutes');
-
 require('dotenv').config();
+
+const express = require('express');
+const authRoutes = require('./routes/authRoutes');
+const noteRoutes = require('./routes/noteRoutes');
 
 const connectDB = require('./config/database');
 
@@ -11,6 +12,7 @@ const app = express();
 app.use(express.json());
 
 // Notes API routes
+app.use('/api/auth', authRoutes);
 app.use('/api/notes', noteRoutes);
 
 // Health check API
