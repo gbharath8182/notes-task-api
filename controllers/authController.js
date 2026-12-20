@@ -1,7 +1,7 @@
-console.log('AUTH CONTROLLER FILE LOADED');
 const User = require('../models/User');
 const bcrypt = require('bcrypt');
 const generateToken = require('../utils/generateToken');
+
 
 // Register User
 const registerUser = async (req, res) => {
@@ -67,6 +67,20 @@ const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
+        // Reject unexpected fields
+        const allowedFields = ['email', 'password'];
+
+        const extraFields = Object.keys(req.body).filter(
+       field => !allowedFields.includes(field)
+        );
+
+        if (extraFields.length > 0) {
+            return res.status(400).json({
+                message: 'Unexpected fields are not allowed',
+                fields: extraFields
+         });
+        }
+
         // Validate required fields
         if (!email || !password) {
             return res.status(400).json({
@@ -125,8 +139,7 @@ const loginUser = async (req, res) => {
     }
 };
 
-console.log('Register function:', typeof registerUser);
-console.log('Login function:', typeof loginUser);
+
 // Export controllers
 module.exports = {
     registerUser,
