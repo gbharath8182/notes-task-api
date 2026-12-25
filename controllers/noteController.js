@@ -13,7 +13,7 @@ const allowedFields = [
 // CREATE NOTE
 
 
-const createNote = async (req, res) => {
+const createNote = async (req, res, next) => {
     try {
         const body = req.body || {};
 
@@ -85,19 +85,7 @@ const createNote = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Create note error:', error);
-
-        if (error.name === 'ValidationError') {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
-        }
-
-        return res.status(500).json({
-            success: false,
-            message: 'Internal server error'
-        });
+    next(error);
     }
 };
 
@@ -105,7 +93,7 @@ const createNote = async (req, res) => {
 // GET ALL NOTES
 
 
-const getAllNotes = async (req, res) => {
+const getAllNotes = async (req, res, next) => {
     try {
 
         // Build filter from query parameters
@@ -205,28 +193,23 @@ const getAllNotes = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Get all notes error:', error);
 
-        if (
-            error.message?.startsWith('Invalid completed value') ||
-            error.message === 'Title filter cannot be empty'
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
-        }
-
-        return res.status(500).json({
-            success: false,
-            message: 'Internal server error'
-        });
+    // Identify filtering validation errors
+    if (
+        error.message?.startsWith('Invalid completed value') ||
+        error.message === 'Title filter cannot be empty'
+    ) {
+        error.statusCode = 400;
     }
+
+    // Forward error to centralized error middleware
+    next(error);
+}
 };
 
 
 // GET NOTE BY ID
-const getNoteById = async (req, res) => {
+const getNoteById = async (req, res, next) => {
     try {
         const { id } = req.params;
 
@@ -258,12 +241,7 @@ const getNoteById = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Get note by ID error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Internal server error'
-        });
+    next(error);
     }
 };
 
@@ -271,7 +249,7 @@ const getNoteById = async (req, res) => {
 
 // UPDATE NOTE
 
-const updateNote = async (req, res) => {
+const updateNote = async (req, res, next) => {
     try {
         const body = req.body || {};
 
@@ -398,26 +376,21 @@ const updateNote = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Update note error:', error);
 
-        if (error.name === 'ValidationError') {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
-        }
-
-        return res.status(500).json({
-            success: false,
-            message: 'Internal server error'
-        });
+    // Handle Mongoose validation errors
+    if (error.name === 'ValidationError') {
+        error.statusCode = 400;
     }
+
+    // Forward error to centralized error middleware
+    next(error);
+   }
 };
 
 
 // DELETE NOTE
 
-const deleteNote = async (req, res) => {
+const deleteNote = async (req, res, next) => {
     try {
         const { id } = req.params;
 
@@ -449,13 +422,8 @@ const deleteNote = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Delete note error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Internal server error'
-        });
-    }
+    next(error);
+}
 };
 
 

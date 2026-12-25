@@ -1,4 +1,4 @@
-console.log("AUTH MIDDLEWARE FILE LOADED");
+console.log("AUTH MIDDLEWARE FILE LOADE");
 
 const jwt = require('jsonwebtoken');
 
