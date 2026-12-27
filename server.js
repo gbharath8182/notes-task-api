@@ -3,19 +3,19 @@ require('dotenv').config();
 const express = require('express');
 const authRoutes = require('./routes/authRoutes');
 const noteRoutes = require('./routes/noteRoutes');
-
+const errorMiddleware = require('./middleware/errorMiddleware');
 const connectDB = require('./config/database');
 
 const app = express();
 
-// Middleware
+// Parse incoming JSON request bodies.
 app.use(express.json());
 
-// Notes API routes
+// Register API routes.
 app.use('/api/auth', authRoutes);
 app.use('/api/notes', noteRoutes);
 
-// Health check API
+// Health check endpoint to verify server availability.
 app.get('/health', (req, res) => {
     res.status(200).json({
         success: true,
@@ -24,7 +24,7 @@ app.get('/health', (req, res) => {
     });
 });
 
-// Handle undefined routes
+// Handle requests to undefined routes.
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -32,9 +32,10 @@ app.use((req, res) => {
     });
 });
 
+// Centralized error handler for API errors.
+app.use(errorMiddleware);
 
-
-// Start server
+// Connect to MongoDB before starting the server.
 const startServer = async () => {
     try {
         await connectDB();
