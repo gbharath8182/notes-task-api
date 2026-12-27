@@ -2,7 +2,7 @@ const buildNoteFilter = (query) => {
 
     const filter = {};
 
-    // Validate completion status
+    // Validate completion status.
     if (query.completed !== undefined) {
 
         if (query.completed !== 'true' && query.completed !== 'false') {
@@ -12,15 +12,18 @@ const buildNoteFilter = (query) => {
         filter.completed = query.completed === 'true';
     }
 
-    // Validate title
+    // Validate and apply title filter.
     if (query.title !== undefined) {
 
-        if (query.title.trim() === '') {
+        if (
+            typeof query.title !== 'string' ||
+            query.title.trim() === ''
+        ) {
             throw new Error('Title filter cannot be empty');
         }
 
         filter.title = {
-            $regex: query.title,
+            $regex: query.title.trim(),
             $options: 'i'
         };
     }

@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Note = require('../models/Note');
 const buildNoteFilter = require('../utils/noteFilters');
 
+// Fields allowed when creating or updating a note.
 const allowedFields = [
     'title',
     'description',
@@ -12,14 +13,13 @@ const allowedFields = [
 
 // CREATE NOTE
 
-
 const createNote = async (req, res, next) => {
     try {
         const body = req.body || {};
 
         const { title, description, completed, dueDate } = body;
 
-        // Check for unknown fields
+        // Reject fields that are not allowed.
         const unknownFields = Object.keys(body).filter(
             field => !allowedFields.includes(field)
         );
@@ -32,7 +32,7 @@ const createNote = async (req, res, next) => {
             });
         }
 
-        // Validate title and description
+        // Validate title and description.
         if (typeof title !== 'string' || typeof description !== 'string') {
             return res.status(400).json({
                 success: false,
@@ -47,7 +47,7 @@ const createNote = async (req, res, next) => {
             });
         }
 
-        // Validate completed
+        // Validate completion status.
         if (completed !== undefined && typeof completed !== 'boolean') {
             return res.status(400).json({
                 success: false,
@@ -55,7 +55,7 @@ const createNote = async (req, res, next) => {
             });
         }
 
-        // Validate dueDate
+        // Validate due date.
         if (dueDate !== undefined && dueDate !== null) {
             const date = new Date(dueDate);
 
@@ -67,7 +67,7 @@ const createNote = async (req, res, next) => {
             }
         }
 
-        // Create note with authenticated user's ID
+        // Associate the new note with the authenticated user.
         const newNote = new Note({
             title,
             description,
@@ -85,27 +85,26 @@ const createNote = async (req, res, next) => {
         });
 
     } catch (error) {
-    next(error);
+        // Forward errors to centralized error middleware.
+        next(error);
     }
 };
 
 
 // GET ALL NOTES
 
-
 const getAllNotes = async (req, res, next) => {
     try {
-
-        // Build filter from query parameters
+        // Build filters using query parameters.
         const queryFilter = buildNoteFilter(req.query);
 
-        // Restrict results to authenticated user
+        // Retrieve only notes belonging to the authenticated user.
         const filter = {
             ...queryFilter,
             user: req.user.id
         };
 
-        // Sorting
+        // Validate sorting field.
         const sortBy = req.query.sortBy || 'createdAt';
 
         const allowedSortFields = [
@@ -121,6 +120,7 @@ const getAllNotes = async (req, res, next) => {
             });
         }
 
+        // Validate sorting order.
         const orderValue = req.query.order || 'desc';
 
         if (!['asc', 'desc'].includes(orderValue)) {
@@ -136,7 +136,7 @@ const getAllNotes = async (req, res, next) => {
             [sortBy]: order
         };
 
-        // Pagination
+        // Validate pagination parameters.
         const page = req.query.page === undefined
             ? 1
             : Number(req.query.page);
@@ -158,19 +158,19 @@ const getAllNotes = async (req, res, next) => {
             });
         }
 
-        // Calculate skip
+        // Calculate the number of documents to skip.
         const skip = (page - 1) * limit;
 
-        // Count only this user's matching notes
+        // Count matching notes belonging to the authenticated user.
         const totalNotes = await Note.countDocuments(filter);
 
-        // Retrieve filtered, sorted and paginated notes
+        // Retrieve filtered, sorted and paginated notes.
         const notes = await Note.find(filter)
             .sort(sortOption)
             .skip(skip)
             .limit(limit);
 
-        // Calculate total pages
+        // Calculate total number of pages.
         const totalPages = Math.ceil(totalNotes / limit);
 
         return res.status(200).json({
@@ -193,27 +193,27 @@ const getAllNotes = async (req, res, next) => {
         });
 
     } catch (error) {
+        // Convert filter validation errors into HTTP 400 responses.
+        if (
+            error.message?.startsWith('Invalid completed value') ||
+            error.message === 'Title filter cannot be empty'
+        ) {
+            error.statusCode = 400;
+        }
 
-    // Identify filtering validation errors
-    if (
-        error.message?.startsWith('Invalid completed value') ||
-        error.message === 'Title filter cannot be empty'
-    ) {
-        error.statusCode = 400;
+        // Forward errors to centralized error middleware.
+        next(error);
     }
-
-    // Forward error to centralized error middleware
-    next(error);
-}
 };
 
 
 // GET NOTE BY ID
+
 const getNoteById = async (req, res, next) => {
     try {
         const { id } = req.params;
 
-        // Validate note ID
+        // Validate MongoDB ObjectId.
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 success: false,
@@ -221,7 +221,7 @@ const getNoteById = async (req, res, next) => {
             });
         }
 
-        // Find note belonging to authenticated user
+        // Find a note belonging to the authenticated user.
         const note = await Note.findOne({
             _id: id,
             user: req.user.id
@@ -241,10 +241,10 @@ const getNoteById = async (req, res, next) => {
         });
 
     } catch (error) {
-    next(error);
+        // Forward errors to centralized error middleware.
+        next(error);
     }
 };
-
 
 
 // UPDATE NOTE
@@ -255,7 +255,7 @@ const updateNote = async (req, res, next) => {
 
         const { id } = req.params;
 
-        // Check for unknown fields
+        // Reject fields that are not allowed.
         const unknownFields = Object.keys(body).filter(
             field => !allowedFields.includes(field)
         );
@@ -268,7 +268,7 @@ const updateNote = async (req, res, next) => {
             });
         }
 
-        // Validate note ID
+        // Validate MongoDB ObjectId.
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 success: false,
@@ -276,7 +276,7 @@ const updateNote = async (req, res, next) => {
             });
         }
 
-        // Check empty request body
+        // Reject empty update requests.
         if (Object.keys(body).length === 0) {
             return res.status(400).json({
                 success: false,
@@ -286,7 +286,7 @@ const updateNote = async (req, res, next) => {
 
         const { title, description, completed, dueDate } = body;
 
-        // Validate title
+        // Validate title.
         if (title !== undefined) {
             if (typeof title !== 'string') {
                 return res.status(400).json({
@@ -303,7 +303,7 @@ const updateNote = async (req, res, next) => {
             }
         }
 
-        // Validate description
+        // Validate description.
         if (description !== undefined) {
             if (typeof description !== 'string') {
                 return res.status(400).json({
@@ -320,7 +320,7 @@ const updateNote = async (req, res, next) => {
             }
         }
 
-        // Validate completed
+        // Validate completion status.
         if (completed !== undefined && typeof completed !== 'boolean') {
             return res.status(400).json({
                 success: false,
@@ -328,7 +328,7 @@ const updateNote = async (req, res, next) => {
             });
         }
 
-        // Validate dueDate
+        // Validate due date.
         if (dueDate !== undefined && dueDate !== null) {
             const date = new Date(dueDate);
 
@@ -340,7 +340,7 @@ const updateNote = async (req, res, next) => {
             }
         }
 
-        // Build update object using only provided fields
+        // Build update object using only allowed fields.
         const updateData = {};
 
         for (const field of allowedFields) {
@@ -349,7 +349,7 @@ const updateNote = async (req, res, next) => {
             }
         }
 
-        // Update only if the note belongs to authenticated user
+        // Update only the note belonging to the authenticated user.
         const updatedNote = await Note.findOneAndUpdate(
             {
                 _id: id,
@@ -376,15 +376,14 @@ const updateNote = async (req, res, next) => {
         });
 
     } catch (error) {
+        // Return HTTP 400 for Mongoose validation errors.
+        if (error.name === 'ValidationError') {
+            error.statusCode = 400;
+        }
 
-    // Handle Mongoose validation errors
-    if (error.name === 'ValidationError') {
-        error.statusCode = 400;
+        // Forward errors to centralized error middleware.
+        next(error);
     }
-
-    // Forward error to centralized error middleware
-    next(error);
-   }
 };
 
 
@@ -394,7 +393,7 @@ const deleteNote = async (req, res, next) => {
     try {
         const { id } = req.params;
 
-        // Validate note ID
+        // Validate MongoDB ObjectId.
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 success: false,
@@ -402,7 +401,7 @@ const deleteNote = async (req, res, next) => {
             });
         }
 
-        // Delete only if the note belongs to authenticated user
+        // Delete only the note belonging to the authenticated user.
         const deletedNote = await Note.findOneAndDelete({
             _id: id,
             user: req.user.id
@@ -422,11 +421,13 @@ const deleteNote = async (req, res, next) => {
         });
 
     } catch (error) {
-    next(error);
-}
+        // Forward errors to centralized error middleware.
+        next(error);
+    }
 };
 
 
+// Export all note controllers.
 module.exports = {
     createNote,
     getAllNotes,

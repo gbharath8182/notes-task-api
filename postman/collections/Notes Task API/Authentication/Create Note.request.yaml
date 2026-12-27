@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://127.0.0.1:5000/api/notes
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\": \"Learn Data Structures\",\r
+
+    \    \"description\": \"Complete arrays and linked lists\",\r
+
+    \    \"completed\": false\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_1848}}"
+order: 3000

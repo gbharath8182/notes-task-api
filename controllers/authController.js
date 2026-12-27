@@ -2,23 +2,36 @@ const User = require('../models/User');
 const bcrypt = require('bcrypt');
 const generateToken = require('../utils/generateToken');
 
-
-// Register User
+// Register a new user.
 const registerUser = async (req, res) => {
     try {
-        const { username, email, password } = req.body;
+        const { username, email, password } = req.body || {};
 
-        // Validate required fields
-        if (!username || !email || !password) {
+        // Validate required fields and their data types.
+        if (
+            typeof username !== 'string' ||
+            typeof email !== 'string' ||
+            typeof password !== 'string' ||
+            !username.trim() ||
+            !email.trim() ||
+            !password
+        ) {
             return res.status(400).json({
-                message: 'Please provide username, email and password'
+                message: 'Please provide valid username, email and password'
             });
         }
 
-        // Normalize email
+        // Validate the original password before hashing.
+        if (password.length < 8) {
+            return res.status(400).json({
+                message: 'Password must contain at least 8 characters'
+            });
+        }
+
+        // Normalize email.
         const normalizedEmail = email.trim().toLowerCase();
 
-        // Check whether user already exists
+        // Check whether the user already exists.
         const existingUser = await User.findOne({
             email: normalizedEmail
         });
@@ -29,10 +42,10 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Hash password
+        // Hash the password before storing it.
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create new user
+        // Create a new user.
         const user = await User.create({
             username,
             email: normalizedEmail,
@@ -46,7 +59,7 @@ const registerUser = async (req, res) => {
 
     } catch (error) {
 
-        // Handle duplicate email error
+        // Handle duplicate email errors.
         if (error.code === 11000) {
             return res.status(409).json({
                 message: 'Email already exists'
@@ -62,48 +75,53 @@ const registerUser = async (req, res) => {
 };
 
 
-// Login User
+// Authenticate an existing user.
 const loginUser = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
-        // Reject unexpected fields
+        // Reject unexpected fields.
         const allowedFields = ['email', 'password'];
 
-        const extraFields = Object.keys(req.body).filter(
-       field => !allowedFields.includes(field)
+        const extraFields = Object.keys(req.body || {}).filter(
+            field => !allowedFields.includes(field)
         );
 
         if (extraFields.length > 0) {
             return res.status(400).json({
                 message: 'Unexpected fields are not allowed',
                 fields: extraFields
-         });
-        }
-
-        // Validate required fields
-        if (!email || !password) {
-            return res.status(400).json({
-                message: 'Please provide email and password'
             });
         }
 
-        // Normalize email
+        // Validate required fields and their data types.
+        if (
+            typeof email !== 'string' ||
+            typeof password !== 'string' ||
+            !email.trim() ||
+            !password
+        ) {
+            return res.status(400).json({
+                message: 'Please provide valid email and password'
+            });
+        }
+
+        // Normalize email.
         const normalizedEmail = email.trim().toLowerCase();
 
-        // Find user by email
+        // Find the user by email.
         const user = await User.findOne({
             email: normalizedEmail
         });
 
-        // Check whether user exists
+        // Check whether the user exists.
         if (!user) {
             return res.status(401).json({
                 message: 'Invalid email or password'
             });
         }
 
-        // Compare entered password with hashed password
+        // Compare the entered password with the stored hash.
         const isMatch = await bcrypt.compare(
             password,
             user.password
@@ -115,10 +133,10 @@ const loginUser = async (req, res) => {
             });
         }
 
-        // Generate JWT token
-        const token = generateToken(user._id);
+        // Generate a JWT token.
+        const token = generateToken(user);
 
-        // Send response
+        // Return the token and safe user information.
         return res.status(200).json({
             message: 'Login successful',
             token,
@@ -140,7 +158,7 @@ const loginUser = async (req, res) => {
 };
 
 
-// Export controllers
+// Export authentication controllers.
 module.exports = {
     registerUser,
     loginUser

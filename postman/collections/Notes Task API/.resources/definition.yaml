@@ -1,0 +1,8 @@
+$kind: collection
+variables:
+  - key: json_web_token_0v0y
+    secret: true
+    disabled: false
+  - key: json_web_token_1848
+    secret: true
+    disabled: false

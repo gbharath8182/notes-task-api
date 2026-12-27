@@ -1,15 +1,15 @@
 const jwt = require('jsonwebtoken');
 
-const generateToken = (userId) => {
-
+// Generate a JWT for the authenticated user.
+const generateToken = (user) => {
     return jwt.sign(
-        { id: userId },
-        process.env.JWT_SECRET,
         {
-            expiresIn: '1h'
-        }
+            id: user._id,
+            email: user.email
+        },
+        process.env.JWT_SECRET,
+        { expiresIn: '1h' }
     );
-
 };
 
 module.exports = generateToken;

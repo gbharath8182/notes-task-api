@@ -2,12 +2,8 @@ const express = require('express');
 
 const router = express.Router();
 
-console.log("AUTH MIDDLEWARE FILE LOADE");
-
-// Import middleware
 const authMiddleware = require('../middleware/authMiddleware');
 
-// Import controllers
 const {
     createNote,
     getAllNotes,
@@ -16,22 +12,22 @@ const {
     deleteNote
 } = require('../controllers/noteController');
 
-// Protect all Notes API routes
+// Protect all Notes API routes using JWT authentication.
 router.use(authMiddleware);
 
-// Create a new note
+// Create a new note.
 router.post('/', createNote);
 
-// Get all notes
+// Retrieve all notes belonging to the authenticated user.
 router.get('/', getAllNotes);
 
-// Get a note by ID
+// Retrieve a specific note by its ID.
 router.get('/:id', getNoteById);
 
-// Update a note
+// Update an existing note.
 router.put('/:id', updateNote);
 
-// Delete a note
+// Delete a note.
 router.delete('/:id', deleteNote);
 
 module.exports = router;

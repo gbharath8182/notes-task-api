@@ -2,12 +2,12 @@ const express = require('express');
 
 const router = express.Router();
 
-const authController = require('../controllers/authController');
+const { registerUser, loginUser } = require('../controllers/authController');
 
-// Route for user registration
-router.post('/register', authController.registerUser);
+// Register a new user.
+router.post('/register', registerUser);
 
-// Route for user login
-router.post('/login', authController.loginUser);
+// Authenticate an existing user and generate a JWT.
+router.post('/login', loginUser);
 
 module.exports = router;

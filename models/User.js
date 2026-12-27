@@ -26,12 +26,12 @@ const userSchema = new mongoose.Schema(
         }
     },
     {
+        // Automatically maintain createdAt and updatedAt fields.
         timestamps: true
     }
 );
 
-// Create User model
+// Create the User model using the user schema.
 const User = mongoose.model('User', userSchema);
 
-// Export User model
 module.exports = User;

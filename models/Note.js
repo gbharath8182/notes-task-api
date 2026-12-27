@@ -29,15 +29,18 @@ const noteSchema = new mongoose.Schema({
     },
 
     user: {
+        // Associate each note with the user who created it.
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         required: true
     }
 
 }, {
+    // Automatically maintain createdAt and updatedAt fields.
     timestamps: true
 });
 
+// Create the Note model using the note schema.
 const Note = mongoose.model('Note', noteSchema);
 
 module.exports = Note;
