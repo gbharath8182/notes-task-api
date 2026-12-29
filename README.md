@@ -177,6 +177,44 @@ All Notes API endpoints require a valid JWT access token.
 
 ---
 
+## Deployment
+
+The Notes & Task Management API is deployed using Render and is publicly accessible.
+
+**Live API Base URL:**
+
+https://notes-task-api-fezd.onrender.com
+
+### Health Check
+
+Verify that the deployed API is running:
+
+```http
+GET https://notes-task-api-fezd.onrender.com/health
+```
+
+**Successful Response:**
+
+```json
+{
+    "success": true,
+    "message": "Notes Task API is running successfully",
+    "timestamp": "..."
+}
+```
+
+### Deployment Configuration
+
+| Configuration | Platform |
+|---|---|
+| Backend Hosting | Render |
+| Database Hosting | MongoDB Atlas |
+| Deployment Branch | main |
+| Runtime | Node.js |
+| Environment | Production |
+
+---
+
 ## Authentication Guide
 
 ### Step 1: Register a User
@@ -388,7 +426,6 @@ This project provided practical experience in:
 - Implementing filtering, sorting, and pagination.
 - Testing REST APIs using Postman.
 - Managing source code using Git and GitHub.
-
 
 ---
 
